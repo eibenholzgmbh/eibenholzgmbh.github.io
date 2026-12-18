@@ -1,0 +1,10 @@
+/* TEAM */
+Konzept, Design, Code: Oskar Etinger
+Kontakt: office@eibenholz.com
+
+/* AUFTRAGGEBER */
+EIBENHOLZ GmbH, Unterhaching
+
+/* SITE */
+Sprache: Deutsch
+Standards: HTML5, CSS3, TypeScript, React
