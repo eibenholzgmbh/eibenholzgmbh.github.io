@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Platten-Werkzeug</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#eee;font:14px system-ui;display:flex;height:100vh}
+#side{width:260px;padding:14px;background:#1b1b1f;overflow:auto;flex:none}
+#side h3{margin:12px 0 6px;font-size:13px;color:#8cf}
+button,select{width:100%;padding:9px;margin:3px 0;background:#2a2a32;color:#eee;border:1px solid #444;border-radius:6px;font:inherit;cursor:pointer}
+button:hover{background:#3a3a46}label{display:block;margin-top:8px;font-size:12px;color:#aaa}input[type=range]{width:100%}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#wrap{position:relative;height:94vh;aspect-ratio:760/1150;background:#000}
+#wrap img.base{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.pl{position:absolute;cursor:move;touch-action:none;user-select:none}
+.pl img{width:100%;display:block;pointer-events:none}
+.pl.sel{outline:1px dashed #fff}
+textarea{width:100%;height:120px;background:#000;color:#9f9;border:1px solid #444;font:11px monospace}
+</style></head><body>
+<div id="side">
+<b>Platten-Werkzeug</b>
+<h3>Jacke</h3><select id="jk"><option value="cut-xp-bomberjacke">bomberjacke (Neon, hat schon Platten)</option><option value="cut-x-hoodie-black">hoodie-black (Neon, ohne Platte)</option><option value="cut-x-hoodie-grey">hoodie-grey (Neon, ohne Platte)</option><option value="cut-x-longsleeve">longsleeve (Neon, ohne Platte)</option><option value="cut-x-sweater-black">sweater-black (Neon, ohne Platte)</option><option value="cut-x-sweater-grey">sweater-grey (Neon, ohne Platte)</option><option value="cut-x-tank-black">tank-black (Neon, ohne Platte)</option><option value="cut-x-tank-white">tank-white (Neon, ohne Platte)</option><option value="cut-x-zipper-black">zipper-black (Neon, ohne Platte)</option><option value="cut-x-zipper-grey">zipper-grey (Neon, ohne Platte)</option><option value="cut-x-vest">vest (Neon, ohne Platte)</option></select>
+<h3>Platte hinzufügen</h3>
+<button data-p="flat">Flache Platte (vorne / hinten)</button><button data-p="vback">Jacke: Rücken</button><button data-p="vside">Jacke: Seite rechts</button><button data-p="vside" data-f="1">Jacke: Seite links</button>
+<h3>Ausgewählte Platte</h3>
+<label>Größe <input type="range" id="sz" min="5" max="90" value="40"></label>
+<label>Drehung <input type="range" id="rt" min="-45" max="45" value="0"></label>
+<label>Deckkraft <input type="range" id="op" min="20" max="100" value="100"></label>
+<button id="fl">Spiegeln</button><button id="del">Löschen</button>
+<h3>Fertig</h3>
+<button id="cp">Werte kopieren</button><button id="sv">Bild speichern (PNG)</button>
+<textarea id="out" readonly></textarea>
+<p style="color:#888;font-size:12px">Die Platten haben schon ihre echten Größenverhältnisse (aus den Fotos berechnet, gleicher Abstand angenommen). Änderst du die Größe, ändere sie bei allen Platten im gleichen Verhältnis.</p><p style="color:#888;font-size:12px">Platten mit Maus/Finger ziehen. Danach „Werte kopieren" und mir schicken, oder Bild speichern.</p>
+</div>
+<div id="stage"><div id="wrap"><img class="base" id="base"></div></div>
+<script>
+const A='/assets/urban/',W=document.getElementById('wrap'),$=i=>document.getElementById(i);
+let sel=null,list=[];
+function setJ(){$('base').src=A+$('jk').value+'.webp'}$('jk').onchange=setJ;setJ();
+function add(t,fl){const d=document.createElement('div');d.className='pl';const im=new Image();im.src=A+'p-'+t+'.png';d.appendChild(im);
+ const o={el:d,t,x:50,y:40,s:({flat:44,vback:66,vside:34})[t],r:0,f:fl?-1:1,o:100};W.appendChild(d);list.push(o);draw(o);bind(o);pick(o)}
+function draw(o){const e=o.el;e.style.width=o.s+'%';e.style.left=o.x+'%';e.style.top=o.y+'%';e.style.opacity=o.o/100;e.style.transform=`translate(-50%,-50%) rotate(${o.r}deg) scaleX(${o.f})`;rep()}
+function pick(o){sel=o;list.forEach(p=>p.el.classList.toggle('sel',p===o));if(o){$('sz').value=o.s;$('rt').value=o.r;$('op').value=o.o}}
+function bind(o){let dr=null;o.el.onpointerdown=e=>{pick(o);dr=1;o.el.setPointerCapture(e.pointerId)};
+ o.el.onpointermove=e=>{if(!dr)return;const b=W.getBoundingClientRect();o.x=(e.clientX-b.left)/b.width*100;o.y=(e.clientY-b.top)/b.height*100;draw(o)};
+ o.el.onpointerup=()=>dr=null}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>add(b.dataset.p,b.dataset.f));
+$('sz').oninput=()=>{if(sel){const k=+$('sz').value/sel.s;list.forEach(p=>{p.s*=k;draw(p)})}};$('rt').oninput=()=>{if(sel){sel.r=+$('rt').value;draw(sel)}};$('op').oninput=()=>{if(sel){sel.o=+$('op').value;draw(sel)}};
+$('fl').onclick=()=>{if(sel){sel.f*=-1;draw(sel)}};$('del').onclick=()=>{if(sel){sel.el.remove();list=list.filter(p=>p!==sel);sel=null;rep()}};
+W.addEventListener('wheel',e=>{if(sel){e.preventDefault();sel.s=Math.max(5,Math.min(90,sel.s*(e.deltaY<0?1.03:.97)));draw(sel);$('sz').value=sel.s}},{passive:false});
+function rep(){$('out').value=JSON.stringify({jacke:$('jk').value,platten:list.map(p=>({typ:p.t+(p.f<0?'-gespiegelt':''),x_prozent:+p.x.toFixed(1),y_prozent:+p.y.toFixed(1),breite_prozent:+p.s.toFixed(1),drehung_grad:p.r,gespiegelt:p.f<0,deckkraft:p.o}))},null,1)}
+$('cp').onclick=()=>{$('out').select();try{navigator.clipboard.writeText($('out').value)}catch(e){document.execCommand('copy')}};
+$('sv').onclick=async()=>{const bi=$('base');const c=document.createElement('canvas');c.width=bi.naturalWidth;c.height=bi.naturalHeight;const g=c.getContext('2d');g.drawImage(bi,0,0);
+ for(const p of list){const im=p.el.firstChild;const w=c.width*p.s/100,h=w*im.naturalHeight/im.naturalWidth;g.save();g.globalAlpha=p.o/100;g.translate(c.width*p.x/100,c.height*p.y/100);g.rotate(p.r*Math.PI/180);g.scale(p.f,1);g.drawImage(im,-w/2,-h/2,w,h);g.restore()}
+ const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='platten-position.png';a.click()};
+rep();
+</script></body></html>
