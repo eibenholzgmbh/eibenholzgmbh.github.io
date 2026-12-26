@@ -1,0 +1,1 @@
+import{a as e,r}from"./urban-shell-CHStjRc-.js";import{F as n}from"./index-dONz0wzQ.js";var t=n();function i({title:n,children:i}){return t.jsx(e,{children:t.jsxs(`section`,{className:`ub-sec ub-pagetop ub-legalpage`,children:[t.jsx(r,{n:`Rechtliches`,title:n}),t.jsx(`div`,{className:`ub-legalbody`,children:i})]})})}export{i as t};
